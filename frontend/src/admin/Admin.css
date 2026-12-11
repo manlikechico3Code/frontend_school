@@ -7,20 +7,258 @@
 }
 
 .admin-sidebar {
-  width: 250px;
-  flex: 0 0 250px;
+  width: 300px;
+  flex: 0 0 300px;
   background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
   color: white;
-  padding: 28px 20px;
+  padding: 28px 18px;
   display: flex;
   flex-direction: column;
   box-shadow: 4px 0 18px rgba(30, 64, 175, 0.14);
+  transition: width 200ms ease, flex-basis 200ms ease, padding 200ms ease;
 }
 
-.admin-sidebar h2 {
-  font-size: 22px;
-  margin: 0 0 30px;
+.sidebar-collapsed .admin-sidebar {
+  width: 88px;
+  flex-basis: 88px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.admin-brand-copy {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebar-collapsed .admin-brand-copy,
+.sidebar-collapsed .admin-nav-label,
+.sidebar-collapsed .sidebar-toggle-label {
+  display: none;
+}
+
+.sidebar-collapsed .admin-brand {
+  justify-content: center;
+}
+
+.admin-brand img {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 50%;
+  background: white;
+  object-fit: cover;
+}
+
+.admin-sidebar .admin-brand h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
   letter-spacing: 0.02em;
+}
+
+.admin-brand p {
+  margin: 4px 0 0;
+  color: #dbeafe;
+  font-size: 12px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 42px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(219, 234, 254, 0.35);
+  border-radius: 10px;
+  background: rgba(30, 64, 175, 0.45);
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(30, 58, 138, 0.8);
+}
+
+.admin-sidebar .staff-sidebar-toggle {
+  width: 42px;
+  min-height: 42px;
+  flex: 0 0 42px;
+  align-self: flex-end;
+  margin-bottom: 18px;
+  padding: 0;
+  border-radius: 12px;
+  background: rgba(30, 64, 175, 0.35);
+}
+
+.admin-sidebar .staff-sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sidebar-toggle > span:first-child {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.admin-navigation {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar .staff-navigation-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #dbeafe;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.admin-sidebar .staff-navigation-button:hover,
+.admin-sidebar .staff-navigation-button.active {
+  background: white;
+  color: #1d4ed8;
+}
+
+.staff-navigation-group {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.staff-navigation-group .staff-navigation-button {
+  margin-bottom: 4px;
+}
+
+.staff-scheme-chevron {
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.staff-term-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 12px;
+}
+
+.admin-sidebar .staff-term-navigation-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 8px 42px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #dbeafe;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.admin-sidebar .staff-term-navigation-button:hover,
+.admin-sidebar .staff-term-navigation-button.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: white;
+}
+
+.staff-term-number {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(219, 234, 254, 0.16);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.staff-profile-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 10px;
+  border: 1px solid rgba(219, 234, 254, 0.3);
+  border-radius: 10px;
+  background: rgba(30, 64, 175, 0.35);
+  color: white;
+  cursor: pointer;
+  text-align: left;
+}
+
+.staff-profile-button:hover,
+.staff-profile-button.active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.staff-profile-button img,
+.staff-profile-initials {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 1px solid rgba(219, 234, 254, 0.45);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.staff-profile-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 800;
+}
+
+.staff-profile-button .admin-nav-label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.staff-profile-button strong,
+.staff-profile-button small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staff-profile-button strong {
+  font-size: 13px;
+}
+
+.staff-profile-button small {
+  margin-top: 3px;
+  color: #dbeafe;
+  font-size: 11px;
 }
 
 .admin-sidebar a {
@@ -33,6 +271,68 @@
   font-size: 15px;
   font-weight: 600;
   transition: background-color 160ms ease, color 160ms ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-nav-icon {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(219, 234, 254, 0.16);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sidebar-collapsed .admin-sidebar a,
+.sidebar-collapsed .logout-btn,
+.sidebar-collapsed .sidebar-toggle {
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.sidebar-collapsed .admin-sidebar a {
+  min-height: 52px;
+}
+
+.sidebar-collapsed .admin-sidebar .staff-navigation-button {
+  min-height: 52px;
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.sidebar-collapsed .staff-navigation-group .staff-navigation-button {
+  margin-bottom: 4px;
+}
+
+.sidebar-collapsed .staff-scheme-chevron {
+  display: none;
+}
+
+.sidebar-collapsed .admin-sidebar .staff-term-navigation-button {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.sidebar-collapsed .staff-profile-button {
+  justify-content: center;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.sidebar-collapsed .admin-sidebar .staff-sidebar-toggle {
+  align-self: center;
+}
+
+.sidebar-collapsed .admin-nav-icon {
+  background: rgba(219, 234, 254, 0.2);
 }
 
 .admin-sidebar a:hover,
@@ -51,6 +351,10 @@
   cursor: pointer;
   font-weight: bold;
   transition: background-color 160ms ease, color 160ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 .logout-btn:hover {
@@ -63,6 +367,43 @@
   min-width: 0;
   padding: clamp(20px, 4vw, 48px);
   background: #f8fbff;
+}
+
+.admin-content-header {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 28px;
+}
+
+.admin-school-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+}
+
+.admin-school-copy p {
+  margin: 0;
+  color: #1e3a8a;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.admin-school-copy span {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-school-profile img {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #bfdbfe;
+  border-radius: 50%;
+  background: white;
+  object-fit: cover;
 }
 
 .dashboard-cards {
@@ -165,7 +506,51 @@
     padding: 20px;
   }
 
-  .admin-sidebar h2 {
+  .sidebar-collapsed .admin-sidebar {
+    width: auto;
+    flex-basis: auto;
+  }
+
+  .admin-navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-sidebar a {
+    flex: 1 1 auto;
+  }
+
+  .admin-sidebar .staff-navigation-button {
+    flex: 1 1 auto;
+  }
+
+  .admin-navigation .staff-navigation-group {
+    flex: 1 1 100%;
+  }
+
+  .staff-term-navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-left: 0;
+  }
+
+  .admin-sidebar .staff-term-navigation-button {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+  }
+
+  .sidebar-collapsed .admin-sidebar a {
+    flex: 0 0 auto;
+  }
+
+  .sidebar-collapsed .admin-sidebar .staff-navigation-button {
+    flex: 0 0 auto;
+  }
+  .sidebar-toggle {
+    align-self: flex-start;
+  }
+
+  .admin-brand {
     margin-bottom: 16px;
   }
 

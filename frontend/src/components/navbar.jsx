@@ -6,8 +6,14 @@ const navItems = ['HOME', 'ABOUT US', 'SECONDARY', 'ADMISSION', 'SIGN IN', 'CONT
 const aboutMenu = ['ABOUT', 'CODE OF CONDUCT', 'MANAGEMENT', 'OUR VISION']
 const secondaryMenu = ['ACADEMICS', 'BOARDING FACILITIES', 'MILESTONE', 'CURRICULAR', 'GALLERY']
 
+const formatAdmissionDate = (date) => new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+}).format(new Date(date))
+
 const Navbar = () => {
-  const [admissionsOpen, setAdmissionsOpen] = useState(false)
+  const [admissionWindow, setAdmissionWindow] = useState(null)
+  const admissionsOpen = admissionWindow?.isOpen === true
 
   useEffect(() => {
     let active = true
@@ -20,11 +26,11 @@ const Navbar = () => {
         }
         const result = await response.json()
         if (active) {
-          setAdmissionsOpen(result.isOpen === true)
+          setAdmissionWindow(result)
         }
       } catch {
         if (active) {
-          setAdmissionsOpen(false)
+          setAdmissionWindow(null)
         }
       }
     }
@@ -41,15 +47,16 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className='flex items-center justify-start gap-6 pt-4 pl-4 pr-4'>
-      <img
-        src={cssLogo}
-        alt="CSS Logo"
-        className='h-[120px] w-[160px] object-contain border-none bg-transparent outline-none ring-0 shadow-none'
-      />
+    <>
+      <nav className='flex items-center justify-start gap-6 pt-4 pl-4 pr-4'>
+        <img
+          src={cssLogo}
+          alt="CSS Logo"
+          className='h-[120px] w-[160px] object-contain border-none bg-transparent outline-none ring-0 shadow-none'
+        />
 
-      <div className='ml-8 flex flex-1 items-center justify-between gap-0.5 text-base font-extrabold uppercase tracking-wide text-blue-900'>
-        {navItems.map((item) => {
+        <div className='ml-8 flex flex-1 items-center justify-between gap-0.5 text-base font-extrabold uppercase tracking-wide text-blue-900'>
+          {navItems.map((item) => {
           if (item === 'ABOUT US') {
             return (
               <div key={item} className='group relative z-50'>
@@ -160,14 +167,26 @@ const Navbar = () => {
             )
           }
 
-          return (
-            <a key={item} href='#' className='transition-colors duration-200 hover:text-blue-600'>
-              {item}
-            </a>
-          )
-        })}
-      </div>
-    </nav>
+            return (
+              <a key={item} href='#' className='transition-colors duration-200 hover:text-blue-600'>
+                {item}
+              </a>
+            )
+          })}
+        </div>
+      </nav>
+      {admissionWindow?.opensAt && admissionWindow?.closesAt && (
+        <div className='admission-date-banner' role='status' aria-label='Admission dates'>
+          <p className='admission-date-marquee'>
+            {admissionsOpen
+              ? `Admission is currently ongoing. Applications close ${formatAdmissionDate(admissionWindow.closesAt)}.`
+              : admissionWindow.isUpcoming
+                ? `Admissions will open ${formatAdmissionDate(admissionWindow.opensAt)}.`
+                : 'Admissions are currently closed.'}
+          </p>
+        </div>
+      )}
+    </>
   )
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import cssLogo from '../assets/csslogo.jpeg'
 
 async function postLogin(url, credentials) {
@@ -20,7 +20,8 @@ async function postLogin(url, credentials) {
 
 function SignIn() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const [email, setEmail] = useState(location.state?.email || '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -44,12 +45,19 @@ function SignIn() {
       }
 
       const adminLogin = await postLogin('/api/admin/login', credentials)
-      if (!adminLogin.response.ok) {
+      if (adminLogin.response.ok) {
+        localStorage.setItem('isAdmin', 'true')
+        navigate('/admin/dashboard', { replace: true })
+        return
+      }
+
+      const staffLogin = await postLogin('/api/staff/login', credentials)
+      if (!staffLogin.response.ok) {
         throw new Error('Invalid email or password.')
       }
 
-      localStorage.setItem('isAdmin', 'true')
-      navigate('/admin/dashboard', { replace: true })
+      localStorage.removeItem('isAdmin')
+      navigate('/staff/dashboard', { replace: true })
     } catch (loginError) {
       setError(loginError.message || 'Unable to sign in. Please try again.')
     } finally {
@@ -116,7 +124,24 @@ function SignIn() {
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
 
+        <p className='mt-4 text-right text-sm'>
+          <Link
+            to='/forgot-password'
+            state={{ email, returnTo: '/signin' }}
+            className='font-semibold text-blue-700 hover:text-blue-900'
+          >
+            Forgot your password?
+          </Link>
+        </p>
+
         <p className='mt-6 text-center text-sm text-slate-600'>
+          First time staff?{' '}
+          <Link to='/staff/setup' className='font-semibold text-blue-700 hover:text-blue-900'>
+            Set up your account
+          </Link>
+        </p>
+
+        <p className='mt-3 text-center text-sm text-slate-600'>
           Need to apply?{' '}
           <Link to='/' className='font-semibold text-blue-700 hover:text-blue-900'>
             Go to the school website

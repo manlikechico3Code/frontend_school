@@ -16,6 +16,7 @@ function AdmissionsWindow() {
   const navigate = useNavigate()
   const [opensAt, setOpensAt] = useState('')
   const [closesAt, setClosesAt] = useState('')
+  const [step, setStep] = useState(1)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [isLoading, setIsLoading] = useState(true)
@@ -51,6 +52,25 @@ function AdmissionsWindow() {
     event.preventDefault()
     setError('')
     setNotice('')
+
+    if (step === 1) {
+      if (!opensAt || Number.isNaN(new Date(opensAt).getTime())) {
+        setError('Choose a valid opening date and time.')
+        return
+      }
+      setStep(2)
+      return
+    }
+
+    if (!closesAt || Number.isNaN(new Date(closesAt).getTime())) {
+      setError('Choose a valid closing date and time.')
+      return
+    }
+    if (new Date(closesAt) <= new Date(opensAt)) {
+      setError('The closing date and time must be after the opening date and time.')
+      return
+    }
+
     setIsSaving(true)
 
     try {
@@ -90,6 +110,10 @@ function AdmissionsWindow() {
         applicants cannot submit the form.
       </p>
 
+      <p className='mt-5 text-sm font-bold uppercase tracking-wide text-blue-700'>
+        Step {step} of 2: {step === 1 ? 'Opening date' : 'Closing date'}
+      </p>
+
       {error && (
         <p role='alert' className='mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700'>
           {error}
@@ -102,47 +126,68 @@ function AdmissionsWindow() {
       )}
 
       <form onSubmit={handleSubmit} className='mt-8 grid gap-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm'>
-        <div>
-          <label htmlFor='admissions-opens-at' className='block text-sm font-semibold text-slate-700'>
-            Opening date and time
-          </label>
-          <input
-            id='admissions-opens-at'
-            type='datetime-local'
-            required
-            disabled={isLoading || isSaving}
-            value={opensAt}
-            onChange={(event) => setOpensAt(event.target.value)}
-            className='mt-2 w-full rounded-xl border border-blue-200 px-4 py-3 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100'
-          />
-        </div>
-
-        <div>
-          <label htmlFor='admissions-closes-at' className='block text-sm font-semibold text-slate-700'>
-            Closing date and time
-          </label>
-          <input
-            id='admissions-closes-at'
-            type='datetime-local'
-            required
-            disabled={isLoading || isSaving}
-            value={closesAt}
-            onChange={(event) => setClosesAt(event.target.value)}
-            className='mt-2 w-full rounded-xl border border-blue-200 px-4 py-3 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100'
-          />
-        </div>
+        {step === 1 ? (
+          <div>
+            <label htmlFor='admissions-opens-at' className='block text-sm font-semibold text-slate-700'>
+              Opening date and time
+            </label>
+            <input
+              id='admissions-opens-at'
+              type='datetime-local'
+              required
+              disabled={isLoading || isSaving}
+              value={opensAt}
+              onChange={(event) => setOpensAt(event.target.value)}
+              className='mt-2 w-full rounded-xl border border-blue-200 px-4 py-3 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100'
+            />
+          </div>
+        ) : (
+          <div>
+            <label htmlFor='admissions-closes-at' className='block text-sm font-semibold text-slate-700'>
+              Closing date and time
+            </label>
+            <input
+              id='admissions-closes-at'
+              type='datetime-local'
+              required
+              min={opensAt}
+              disabled={isLoading || isSaving}
+              value={closesAt}
+              onChange={(event) => setClosesAt(event.target.value)}
+              className='mt-2 w-full rounded-xl border border-blue-200 px-4 py-3 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100'
+            />
+          </div>
+        )}
 
         <p className='text-sm text-slate-500'>
-          Dates use this device’s local time. The closing time is exclusive: applications stop at that time.
+          {step === 1
+            ? 'Choose when applicants can start submitting applications.'
+            : 'Choose when applications stop. This must be after the opening date.'}
+          {' '}Dates use this device’s local time.
         </p>
 
-        <button
-          type='submit'
-          disabled={isLoading || isSaving || !opensAt || !closesAt}
-          className='rounded-xl bg-blue-800 px-6 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60'
-        >
-          {isSaving ? 'Saving...' : 'Save admission dates'}
-        </button>
+        <div className='flex flex-wrap justify-between gap-3'>
+          {step === 2 && (
+            <button
+              type='button'
+              disabled={isSaving}
+              onClick={() => {
+                setError('')
+                setStep(1)
+              }}
+              className='rounded-xl border border-blue-200 px-6 py-3 font-bold text-blue-800 transition hover:bg-blue-50 disabled:opacity-60'
+            >
+              Back
+            </button>
+          )}
+          <button
+            type='submit'
+            disabled={isLoading || isSaving || (step === 1 ? !opensAt : !closesAt)}
+            className='ml-auto rounded-xl bg-blue-800 px-6 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60'
+          >
+            {isSaving ? 'Saving...' : step === 1 ? 'Next: Closing date' : 'Save admission dates'}
+          </button>
+        </div>
       </form>
     </section>
   )

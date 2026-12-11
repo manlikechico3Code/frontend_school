@@ -32,6 +32,10 @@ const revokeAdminSession = (token) => {
   }
 };
 
+const revokeAllAdminSessions = () => {
+  sessions.clear();
+};
+
 const readAdminCookie = (req) => {
   const cookie = (req.headers.cookie || '')
     .split(';')
@@ -65,6 +69,7 @@ module.exports = {
   createAdminSession,
   isAdminSessionValid,
   readAdminCookie,
+  revokeAllAdminSessions,
   revokeAdminSession,
   setAdminCookie,
 };

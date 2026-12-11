@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import cssLogo from '../assets/csslogo.jpeg'
 
 function ApplicantLogin() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const [email, setEmail] = useState(location.state?.email || '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -51,11 +52,11 @@ function ApplicantLogin() {
         className='relative w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-md'
       >
         <p className='text-sm font-bold uppercase tracking-[0.3em] text-blue-700'>
-          Applicant portal
+          Student &amp; Applicant Portal
         </p>
         <h1 className='mt-3 text-3xl font-black text-blue-950'>Sign in</h1>
         <p className='mt-2 text-slate-600'>
-          Use the email and password you created with your application.
+          Sign in with the email and password you created when applying. Approved applicants automatically use the student portal.
         </p>
 
         {error && (
@@ -97,6 +98,19 @@ function ApplicantLogin() {
         >
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
+
+        <p className='mt-4 text-right text-sm'>
+          <Link
+            to='/forgot-password'
+            state={{
+              email,
+              returnTo: '/applicant/login',
+            }}
+            className='font-semibold text-blue-700 hover:text-blue-900'
+          >
+            Forgot your password?
+          </Link>
+        </p>
 
         <p className='mt-6 text-center text-sm text-slate-600'>
           Need to apply?{' '}

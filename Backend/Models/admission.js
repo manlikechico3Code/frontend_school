@@ -14,6 +14,11 @@ const admissionSchema = new mongoose.Schema(
     parentName: { type: String, default: '', trim: true },
     previousSchool: { type: String, default: '', trim: true },
     course: { type: String, default: 'JSS 1', trim: true },
+    studyStream: {
+      type: String,
+      enum: ['Arts', 'Science', null],
+      default: null,
+    },
     message: { type: String, default: '', trim: true },
     status: {
       type: String,
@@ -24,6 +29,7 @@ const admissionSchema = new mongoose.Schema(
   {
     timestamps: true,
     toJSON: {
+      virtuals: true,
       transform(_document, result) {
         result.id = result._id.toString();
         delete result._id;
@@ -36,5 +42,9 @@ const admissionSchema = new mongoose.Schema(
     },
   },
 );
+
+admissionSchema.virtual('role').get(function getAdmissionRole() {
+  return this.status === 'approved' ? 'student' : 'applicant';
+});
 
 module.exports = mongoose.model('Admission', admissionSchema);

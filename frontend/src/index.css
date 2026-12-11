@@ -13,3 +13,35 @@
 @theme {
   --color-primary: #5044e5;
 }
+
+.admission-date-banner {
+  overflow: hidden;
+  white-space: nowrap;
+  background: #1e40af;
+  color: #fff;
+}
+
+.admission-date-marquee {
+  width: max-content;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  animation: admission-date-move 18s linear infinite;
+}
+
+@keyframes admission-date-move {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admission-date-marquee {
+    width: auto;
+    animation: none;
+    text-align: center;
+    white-space: normal;
+  }
+}

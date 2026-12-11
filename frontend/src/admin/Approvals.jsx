@@ -59,8 +59,12 @@ function Approvals() {
         <div key={student.id} style={{ background: 'white', padding: '15px', borderRadius: '10px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <b>{student.name}</b> - {student.course}
+            {student.course?.startsWith('SS ') && student.studyStream && ` · ${student.studyStream}`}
             <br />
-            <small>{student.phone} | State: {student.state || 'Not provided'} | LGA: {student.localGovernment || 'Not provided'} | Status: {student.status}</small>
+            <small>
+              {student.phone} | State: {student.state || 'Not provided'} | LGA: {student.localGovernment || 'Not provided'} |
+              {' '}Status: {student.status} | Role: {student.role || (student.status === 'approved' ? 'student' : 'applicant')}
+            </small>
           </div>
 
           <div style={{ display: 'flex', gap: '8px' }}>

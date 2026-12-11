@@ -2,10 +2,13 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
+require('dns').setServers(['8.8.8.8']);
 const mongoose = require('mongoose');
 const admissionRoutes = require('./Routes/admissionRoutes');
 const applicantRoutes = require('./Routes/applicantRoutes');
 const adminRoutes = require('./Routes/adminRoutes');
+const passwordResetRoutes = require('./Routes/passwordResetRoutes');
+const staffRoutes = require('./Routes/staffRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -34,6 +37,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/admissions', admissionRoutes);
 app.use('/api/applicants', applicantRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/password-reset', passwordResetRoutes);
+app.use('/api/staff', staffRoutes);
 
 app.use((error, _req, res, next) => {
   console.error('API request failed:', error);

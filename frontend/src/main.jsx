@@ -13,6 +13,13 @@ import ApplicantLogin from './applicant/ApplicantLogin.jsx'
 import SignIn from './auth/SignIn.jsx'
 import AdmissionsWindow from './admin/AdmissionsWindow.jsx'
 import PublicAdmission from './components/PublicAdmission.jsx'
+import ExamManagement from './admin/ExamManagement.jsx'
+import AdminSectionPlaceholder from './admin/AdminSectionPlaceholder.jsx'
+import PasswordReset from './components/PasswordReset.jsx'
+import StaffSetup from './components/StaffSetup.jsx'
+import StaffDashboard from './staff/StaffDashboard.jsx'
+import StaffManagement from './admin/StaffManagement.jsx'
+import AdminFees from './admin/AdminFees.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -22,6 +29,9 @@ createRoot(document.getElementById('root')).render(
         <Route path='/admission' element={<PublicAdmission />} />
         <Route path='/signin' element={<SignIn />} />
         <Route path='/applicant/login' element={<ApplicantLogin />} />
+        <Route path='/forgot-password' element={<PasswordReset />} />
+        <Route path='/staff/setup' element={<StaffSetup />} />
+        <Route path='/staff/dashboard' element={<StaffDashboard />} />
         <Route path='/applicant/dashboard' element={<ApplicantDashboard />} />
         <Route path='/admin/login' element={<SignIn />} />
 
@@ -31,6 +41,12 @@ createRoot(document.getElementById('root')).render(
             <Route path='approvals' element={<Approvals />} />
             <Route path='manage' element={<Manage />} />
             <Route path='admissions-window' element={<AdmissionsWindow />} />
+            <Route path='exam' element={<ExamManagement />} />
+            <Route path='fees' element={<AdminFees />} />
+            <Route path='staff' element={<StaffManagement />} />
+            <Route path='course' element={<AdminSectionPlaceholder title='Course' />} />
+            <Route path='attendance' element={<AdminSectionPlaceholder title='Attendance' />} />
+            <Route path='announcements' element={<AdminSectionPlaceholder title='Announcement' />} />
           </Route>
         </Route>
       </Routes>

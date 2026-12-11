@@ -6,6 +6,7 @@ const {
   setApplicantCookie,
 } = require('../utils/applicantAuth');
 const Admission = require('../Models/admission');
+const { notifyApplicants } = require('../utils/applicantNotifications');
 const AdmissionsSettings = require('../Models/admissionsSettings');
 const { isAdmissionWindowOpen } = require('../utils/admissionWindow');
 
@@ -42,9 +43,21 @@ const createAdmission = async (req, res, next) => {
     const body = req.body || {};
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
+    const course = typeof body.course === 'string' ? body.course : '';
+    const studyStream = typeof body.studyStream === 'string' ? body.studyStream : '';
+    const validClasses = ['JSS 1', 'JSS 2', 'JSS 3', 'SS 1', 'SS 2', 'SS 3'];
+    const isSeniorClass = course.startsWith('SS ');
 
     if (!email) {
       return res.status(400).json({ message: 'Email is required' });
+    }
+
+    if (!validClasses.includes(course)) {
+      return res.status(400).json({ message: 'Choose a valid class.' });
+    }
+
+    if (isSeniorClass && !['Arts', 'Science'].includes(studyStream)) {
+      return res.status(400).json({ message: 'Choose Arts or Science for a senior class.' });
     }
 
     if (password.length < 8) {
@@ -79,7 +92,8 @@ const createAdmission = async (req, res, next) => {
       gender: body.gender,
       parentName: body.parentName,
       previousSchool: body.previousSchool,
-      course: body.course,
+      course,
+      studyStream: isSeniorClass ? studyStream : null,
       message: body.message,
     });
 
@@ -107,14 +121,23 @@ const updateAdmissionStatus = async (req, res, next) => {
   }
 
   try {
-    const admission = await Admission.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true, runValidators: true },
-    );
+    const admission = await Admission.findById(req.params.id);
 
     if (!admission) {
       return res.status(404).json({ message: 'Admission not found' });
+    }
+
+    const statusChanged = admission.status !== status;
+    admission.status = status;
+    await admission.save();
+    if (statusChanged) {
+      await notifyApplicants([admission._id], {
+        type: 'application',
+        title: `Application ${status}`,
+        message: status === 'approved'
+          ? 'Your admission application has been approved.'
+          : 'Your admission application has been declined.',
+      });
     }
 
     res.json(admission);

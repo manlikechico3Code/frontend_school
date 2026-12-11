@@ -60,6 +60,7 @@ const Admission = ({ onBack }) => {
     parentName: '',
     previousSchool: '',
     preferredClass: 'JSS 1',
+    studyStream: '',
     message: '',
   })
 
@@ -69,6 +70,7 @@ const Admission = ({ onBack }) => {
       ...prev,
       [name]: value,
       ...(name === 'state' ? { localGovernment: '' } : {}),
+      ...(name === 'preferredClass' && value.startsWith('JSS ') ? { studyStream: '' } : {}),
     }))
   }
 
@@ -98,6 +100,7 @@ const Admission = ({ onBack }) => {
           parentName: formData.parentName,
           previousSchool: formData.previousSchool,
           course: formData.preferredClass,
+          studyStream: formData.preferredClass.startsWith('SS ') ? formData.studyStream : '',
           message: formData.message,
         }),
       })
@@ -218,6 +221,29 @@ const Admission = ({ onBack }) => {
               </optgroup>
             </select>
           </div>
+
+          {formData.preferredClass.startsWith('SS ') && (
+            <div className='md:col-span-2'>
+              <label htmlFor='admission-study-stream' className='mb-2 block text-sm font-bold uppercase tracking-wide text-blue-900'>
+                Senior School Option
+              </label>
+              <select
+                id='admission-study-stream'
+                name='studyStream'
+                value={formData.studyStream}
+                onChange={handleChange}
+                required
+                className='w-full rounded-xl border border-blue-200 bg-white px-4 py-3 text-blue-900 outline-none focus:border-blue-600'
+              >
+                <option value=''>Choose Arts or Science</option>
+                <option value='Arts'>Arts</option>
+                <option value='Science'>Science</option>
+              </select>
+              <p className='mt-2 text-sm text-slate-600'>
+                Select the senior school study option you are applying for.
+              </p>
+            </div>
+          )}
 
           <div className='md:col-span-2'>
             <label className='mb-2 block text-sm font-bold uppercase tracking-wide text-blue-900'>Message</label>

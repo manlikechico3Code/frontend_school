@@ -1,4 +1,8 @@
 const Admission = require('../Models/admission');
+const ApplicantNotification = require('../Models/applicantNotification');
+const ExamSettings = require('../Models/examSettings');
+const { getApplicantFees } = require('./feeController');
+const SchoolExamTimetable = require('../Models/schoolExamTimetable');
 const {
   clearApplicantCookie,
   createSessionToken,
@@ -43,12 +47,73 @@ const loginApplicant = async (req, res, next) => {
 
 const getCurrentApplicant = async (req, res, next) => {
   try {
-    const admission = await Admission.findById(req.applicantId);
+    const [admission, exam] = await Promise.all([
+      Admission.findById(req.applicantId),
+      ExamSettings.findOne({ key: 'entrance-exam' }).lean(),
+    ]);
     if (!admission) {
       clearApplicantCookie(res);
       return res.status(401).json({ message: 'Applicant account not found' });
     }
-    res.json({ admission });
+    const schoolLevel = admission.course?.startsWith('JSS ')
+      ? 'junior'
+      : admission.course?.startsWith('SS ')
+        ? 'senior'
+        : '';
+    const schoolTimetable = admission.status === 'approved' && schoolLevel
+      ? await SchoolExamTimetable.findOne({ key: `${schoolLevel}-school-exam` }).lean()
+      : null;
+
+    res.json({
+      admission,
+      exam: exam
+        ? {
+            examAt: exam.examAt,
+            venue: exam.venue,
+            instructions: exam.instructions,
+          }
+        : null,
+      schoolExamTimetable: admission.status === 'approved' && schoolTimetable?.publishedEntries?.length
+        ? {
+            level: schoolLevel,
+            entries: schoolTimetable.publishedEntries,
+            publishedAt: schoolTimetable.publishedAt,
+          }
+        : null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getApplicantNotifications = async (req, res, next) => {
+  try {
+    const [notifications, unreadCount] = await Promise.all([
+      ApplicantNotification.find({ applicantId: req.applicantId })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean(),
+      ApplicantNotification.countDocuments({ applicantId: req.applicantId, readAt: null }),
+    ]);
+
+    res.json({ notifications, unreadCount });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const markApplicantNotificationsRead = async (req, res, next) => {
+  try {
+    await ApplicantNotification.updateMany(
+      { applicantId: req.applicantId, readAt: null },
+      { $set: { readAt: new Date() } },
+    );
+    const notifications = await ApplicantNotification.find({ applicantId: req.applicantId })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    res.json({ notifications, unreadCount: 0 });
   } catch (error) {
     next(error);
   }
@@ -70,4 +135,11 @@ const logoutApplicant = async (req, res, next) => {
   }
 };
 
-module.exports = { getCurrentApplicant, loginApplicant, logoutApplicant };
+module.exports = {
+  getApplicantNotifications,
+  getApplicantFees,
+  getCurrentApplicant,
+  loginApplicant,
+  logoutApplicant,
+  markApplicantNotificationsRead,
+};
