@@ -5,6 +5,8 @@ const admissionSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, trim: true, lowercase: true },
     passwordHash: { type: String, required: true, select: false },
+    isActive: { type: Boolean, default: true },
+    applicantPortalDisabled: { type: Boolean, default: false },
     sessionTokenHash: { type: String, select: false },
     sessionExpiresAt: { type: Date, select: false },
     phone: { type: String, required: true, trim: true },

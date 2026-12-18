@@ -33,22 +33,24 @@ function SignIn() {
 
     try {
       const credentials = { email, password }
-      const applicantLogin = await postLogin('/api/applicants/login', credentials)
-
-      if (applicantLogin.response.ok) {
-        navigate('/applicant/dashboard', { replace: true })
-        return
-      }
-
-      if (applicantLogin.response.status !== 401) {
-        throw new Error(applicantLogin.result.message || 'Unable to sign in.')
-      }
-
       const adminLogin = await postLogin('/api/admin/login', credentials)
       if (adminLogin.response.ok) {
         localStorage.setItem('isAdmin', 'true')
         navigate('/admin/dashboard', { replace: true })
         return
+      }
+      if (adminLogin.response.status !== 401) {
+        throw new Error(adminLogin.result.message || 'Unable to sign in.')
+      }
+
+      const applicantLogin = await postLogin('/api/applicants/login', credentials)
+      if (applicantLogin.response.ok) {
+        localStorage.removeItem('isAdmin')
+        navigate('/applicant/dashboard', { replace: true })
+        return
+      }
+      if (applicantLogin.response.status !== 401) {
+        throw new Error(applicantLogin.result.message || 'Unable to sign in.')
       }
 
       const staffLogin = await postLogin('/api/staff/login', credentials)

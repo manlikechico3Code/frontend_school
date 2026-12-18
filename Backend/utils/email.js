@@ -37,7 +37,9 @@ const sendPasswordResetCode = async (email, code, accountType) => {
   await createTransporter().sendMail({
     from: process.env.SMTP_FROM || process.env.SMTP_USER,
     to: email,
-    subject: 'CSS Ukpo password reset code',
+    subject: accountType === 'admin'
+      ? 'CSS Ukpo administrator password reset code'
+      : 'CSS Ukpo password reset code',
     text: `Your ${accountType} password reset code is ${code}. It expires in 10 minutes. If you did not request this code, you can ignore this email.`,
   });
 };

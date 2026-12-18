@@ -4,6 +4,7 @@ const AdminCredential = require('../Models/adminCredential');
 const StaffAccount = require('../Models/staffAccount');
 const SchoolExamTimetable = require('../Models/schoolExamTimetable');
 const { ADMIN_EMAIL } = require('../config/adminCredentials');
+const { allocateStaffNumber, ensureStaffNumbers } = require('../utils/staffNumbers');
 const { hashPassword, hashToken, verifyPassword } = require('../utils/applicantAuth');
 const {
   clearStaffCookie,
@@ -16,6 +17,7 @@ const { getEmailConfigurationError, sendStaffInvitationCode } = require('../util
 
 const INVITATION_CODE_TTL = 10 * 60 * 1000;
 const MAX_INVITATION_ATTEMPTS = 5;
+const allowedStaffClasses = ['JSS 1', 'JSS 2', 'JSS 3', 'SS 1', 'SS 2', 'SS 3'];
 
 const normalizeEmail = (email) => (
   typeof email === 'string' ? email.trim().toLowerCase() : ''
@@ -27,6 +29,7 @@ const isValidEmail = (email) => (
 
 const staffSummary = (staff) => ({
   id: staff._id,
+  staffNumber: staff.staffNumber,
   name: staff.name,
   email: staff.email,
   phone: staff.phone,
@@ -106,7 +109,7 @@ const createStaffAccount = async (req, res, next) => {
     subjects.some((subject) => subject.length > 100) ||
     !classes ||
     classes.length === 0 ||
-    classes.some((schoolClass) => !['JSS 1', 'JSS 2', 'JSS 3', 'SS 1', 'SS 2', 'SS 3'].includes(schoolClass)) ||
+    classes.some((schoolClass) => !allowedStaffClasses.includes(schoolClass)) ||
     !req.file ||
     !photoContentType ||
     req.file.mimetype !== photoContentType
@@ -135,7 +138,9 @@ const createStaffAccount = async (req, res, next) => {
       });
     }
 
+    const staffNumber = await allocateStaffNumber();
     const staff = await StaffAccount.create({
+      staffNumber,
       name,
       email,
       phone,
@@ -169,8 +174,9 @@ const createStaffAccount = async (req, res, next) => {
 
 const getStaffAccounts = async (_req, res, next) => {
   try {
+    await ensureStaffNumbers();
     const staff = await StaffAccount.find()
-      .select('name email phone subjects classes passportPhotoContentType status createdAt inviteSentAt activatedAt')
+      .select('staffNumber name email phone subjects classes passportPhotoContentType status createdAt inviteSentAt activatedAt')
       .sort({ createdAt: -1 })
       .lean();
     return res.json({
@@ -180,6 +186,15 @@ const getStaffAccounts = async (_req, res, next) => {
         hasPassportPhoto: Boolean(passportPhotoContentType),
       })),
     });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getStaffAccountCount = async (_req, res, next) => {
+  try {
+    const count = await StaffAccount.countDocuments();
+    return res.json({ count });
   } catch (error) {
     return next(error);
   }
@@ -389,7 +404,7 @@ const loginStaff = async (req, res, next) => {
 const getCurrentStaff = async (req, res, next) => {
   try {
     const staff = await StaffAccount.findById(req.staffId)
-      .select('name email phone subjects classes passportPhotoContentType status')
+      .select('staffNumber name email phone subjects classes passportPhotoContentType status')
       .lean();
     if (!staff || staff.status !== 'active') {
       clearStaffCookie(res);
@@ -400,6 +415,41 @@ const getCurrentStaff = async (req, res, next) => {
         ...staff,
         hasPassportPhoto: Boolean(staff.passportPhotoContentType),
       },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const addStaffClass = async (req, res, next) => {
+  const schoolClass = typeof req.body?.schoolClass === 'string'
+    ? req.body.schoolClass.trim()
+    : '';
+  if (!allowedStaffClasses.includes(schoolClass)) {
+    return res.status(400).json({ message: 'Choose a valid school class.' });
+  }
+
+  try {
+    const currentStaff = await StaffAccount.findById(req.staffId).select('classes status').lean();
+    if (!currentStaff || currentStaff.status !== 'active') {
+      return res.status(401).json({ message: 'Staff account not found or disabled.' });
+    }
+    if (currentStaff.classes.includes(schoolClass)) {
+      return res.status(409).json({ message: 'That class is already assigned to your staff account.' });
+    }
+
+    const staff = await StaffAccount.findOneAndUpdate(
+      { _id: req.staffId, status: 'active', classes: { $ne: schoolClass } },
+      { $addToSet: { classes: schoolClass } },
+      { new: true, runValidators: true },
+    ).select('classes').lean();
+    if (!staff) {
+      return res.status(409).json({ message: 'Your class assignments changed. Refresh your account and try again.' });
+    }
+
+    return res.json({
+      message: `${schoolClass} was added to your assigned classes.`,
+      classes: staff.classes,
     });
   } catch (error) {
     return next(error);
@@ -461,10 +511,12 @@ const logoutStaff = async (req, res, next) => {
 };
 
 module.exports = {
+  addStaffClass,
   completeStaffInvitation,
   createStaffAccount,
   getCurrentStaff,
   getCurrentStaffPhoto,
+  getStaffAccountCount,
   getStaffSchoolExamTimetable,
   getStaffAccounts,
   getStaffPhoto,

@@ -23,7 +23,12 @@ const loginApplicant = async (req, res, next) => {
 
   try {
     const admission = await Admission.findOne({ email }).select('+passwordHash');
-    if (!admission || !(await verifyPassword(password, admission.passwordHash || ''))) {
+    if (
+      !admission ||
+      admission.isActive === false ||
+      admission.applicantPortalDisabled ||
+      !(await verifyPassword(password, admission.passwordHash || ''))
+    ) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 

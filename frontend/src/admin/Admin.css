@@ -289,6 +289,27 @@
   font-weight: 800;
 }
 
+.staff-account-count {
+  display: inline-flex;
+  min-width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.staff-account-count.unavailable {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .sidebar-collapsed .admin-sidebar a,
 .sidebar-collapsed .logout-btn,
 .sidebar-collapsed .sidebar-toggle {

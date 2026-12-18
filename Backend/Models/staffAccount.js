@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const staffAccountSchema = new mongoose.Schema(
   {
+    staffNumber: { type: String, trim: true, maxlength: 30 },
     name: { type: String, required: true, trim: true, maxlength: 100 },
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
     phone: { type: String, required: true, trim: true, maxlength: 20 },
@@ -40,5 +41,6 @@ const staffAccountSchema = new mongoose.Schema(
 );
 
 staffAccountSchema.index({ email: 1 }, { unique: true });
+staffAccountSchema.index({ staffNumber: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('StaffAccount', staffAccountSchema);

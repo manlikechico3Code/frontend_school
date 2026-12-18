@@ -24,6 +24,7 @@ async function postJson(url, payload) {
 function PasswordReset() {
   const location = useLocation()
   const returnTo = location.state?.returnTo || '/signin'
+  const accountType = location.state?.accountType
   const [email, setEmail] = useState(location.state?.email || '')
   const [step, setStep] = useState('email')
   const [code, setCode] = useState('')
@@ -44,7 +45,10 @@ function PasswordReset() {
 
     setIsSubmitting(true)
     try {
-      const result = await postJson('/api/password-reset/request', { email })
+      const result = await postJson('/api/password-reset/request', {
+        email,
+        ...(accountType === 'admin' ? { accountType } : {}),
+      })
       setMessage(result.message)
       setStep('code')
     } catch (requestError) {
@@ -61,7 +65,11 @@ function PasswordReset() {
 
     setIsSubmitting(true)
     try {
-      const result = await postJson('/api/password-reset/verify', { email, code })
+      const result = await postJson('/api/password-reset/verify', {
+        email,
+        code,
+        ...(accountType ? { accountType } : {}),
+      })
       setMessage(result.message)
       setStep('password')
     } catch (confirmError) {
@@ -82,7 +90,11 @@ function PasswordReset() {
 
     setIsSubmitting(true)
     try {
-      const result = await postJson('/api/password-reset/confirm', { email, newPassword })
+      const result = await postJson('/api/password-reset/confirm', {
+        email,
+        newPassword,
+        ...(accountType ? { accountType } : {}),
+      })
       setMessage(result.message)
       setStep('complete')
     } catch (resetError) {

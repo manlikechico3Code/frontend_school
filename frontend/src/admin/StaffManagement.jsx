@@ -148,7 +148,7 @@ function StaffManagement() {
     <section className='max-w-5xl'>
       <h1 className='text-3xl font-bold text-blue-950'>Staff Accounts</h1>
       <p className='mt-2 text-slate-600'>
-        Save each staff member’s contact details, teaching subjects, assigned classes, and passport photo. They receive a one-time setup code and choose their own password.
+        Save each staff member’s contact details, teaching subjects, assigned classes, and passport photo. Staff numbers are assigned automatically; they receive a one-time setup code and choose their own password.
       </p>
 
       {error && (
@@ -277,6 +277,7 @@ function StaffManagement() {
                       )}
                       <div>
                         <h3 className='font-bold text-blue-950'>{staff.name}</h3>
+                        <p className='mt-1 text-sm font-semibold text-blue-800'>Staff number: {staff.staffNumber || 'Assigning...'}</p>
                         <p className='mt-1 text-sm text-slate-600'>{staff.email}</p>
                         <p className='mt-1 text-sm text-slate-600'>{staff.phone}</p>
                       </div>

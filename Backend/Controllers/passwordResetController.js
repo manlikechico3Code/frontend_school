@@ -17,9 +17,13 @@ const normalizeEmail = (email) => (
   typeof email === 'string' ? email.trim().toLowerCase() : ''
 );
 
-const findAccountType = async (email) => {
+const findAccountType = async (email, requestedAccountType = '') => {
   const credential = await AdminCredential.findOne({ key: 'primary-admin' }).lean();
-  if (email === (credential?.email || ADMIN_EMAIL)) {
+  const isAdminEmail = email === (credential?.email || ADMIN_EMAIL);
+  if (requestedAccountType === 'admin') {
+    return isAdminEmail ? 'admin' : '';
+  }
+  if (isAdminEmail) {
     return 'admin';
   }
   if (await Admission.exists({ email })) {
@@ -44,8 +48,12 @@ const requestPasswordReset = async (req, res, next) => {
   }
 
   try {
-    const accountType = await findAccountType(email);
+    const requestedAccountType = req.body?.accountType === 'admin' ? 'admin' : '';
+    const accountType = await findAccountType(email, requestedAccountType);
     if (!accountType) {
+      if (requestedAccountType === 'admin') {
+        return res.status(400).json({ message: 'That email is not configured for administrator sign-in.' });
+      }
       return res.json({ message: GENERIC_REQUEST_MESSAGE });
     }
 
@@ -90,21 +98,27 @@ const requestPasswordReset = async (req, res, next) => {
 const verifyPasswordResetCode = async (req, res, next) => {
   const email = normalizeEmail(req.body?.email);
   const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+  const accountType = req.body?.accountType;
 
   if (
     !email ||
-    !/^\d{6}$/.test(code)
+    !/^\d{6}$/.test(code) ||
+    (accountType !== undefined && !['applicant', 'admin', 'staff'].includes(accountType))
   ) {
     return res.status(400).json({
-      message: 'Provide a valid email and six-digit code.',
+      message: 'Provide a valid email, account type, and six-digit code.',
     });
   }
 
   try {
-    const reset = await PasswordReset.findOne({
+    const resetFilter = {
       email,
       expiresAt: { $gt: new Date() },
-    }).sort({ requestedAt: -1 });
+    };
+    if (accountType) {
+      resetFilter.accountType = accountType;
+    }
+    const reset = await PasswordReset.findOne(resetFilter).sort({ requestedAt: -1 });
     if (!reset || reset.attempts >= MAX_CODE_ATTEMPTS) {
       return res.status(400).json({ message: 'The reset code is invalid or expired. Request a new code.' });
     }
@@ -129,19 +143,28 @@ const verifyPasswordResetCode = async (req, res, next) => {
 const confirmPasswordReset = async (req, res, next) => {
   const email = normalizeEmail(req.body?.email);
   const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+  const accountType = req.body?.accountType;
 
-  if (!email || newPassword.length < 8) {
+  if (
+    !email ||
+    newPassword.length < 8 ||
+    (accountType !== undefined && !['applicant', 'admin', 'staff'].includes(accountType))
+  ) {
     return res.status(400).json({
-      message: 'Provide a valid email and password of at least 8 characters.',
+      message: 'Provide a valid email, account type, and password of at least 8 characters.',
     });
   }
 
   try {
-    const reset = await PasswordReset.findOne({
+    const resetFilter = {
       email,
       verifiedAt: { $exists: true },
       expiresAt: { $gt: new Date() },
-    }).sort({ requestedAt: -1 });
+    };
+    if (accountType) {
+      resetFilter.accountType = accountType;
+    }
+    const reset = await PasswordReset.findOne(resetFilter).sort({ requestedAt: -1 });
     if (!reset) {
       return res.status(400).json({ message: 'Verify a current reset code before choosing a new password.' });
     }
@@ -149,7 +172,7 @@ const confirmPasswordReset = async (req, res, next) => {
     const passwordHash = await hashPassword(newPassword);
     if (reset.accountType === 'applicant') {
       const result = await Admission.updateOne(
-        { email },
+        { email, isActive: { $ne: false }, applicantPortalDisabled: { $ne: true } },
         {
           $set: { passwordHash },
           $unset: { sessionTokenHash: 1, sessionExpiresAt: 1 },

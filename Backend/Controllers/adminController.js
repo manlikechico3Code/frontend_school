@@ -21,6 +21,13 @@ const loginAdmin = async (req, res, next) => {
   try {
     const storedCredential = await AdminCredential.findOne({ key: 'primary-admin' })
       .select('+passwordHash');
+    if (!storedCredential && (!ADMIN_EMAIL || !ADMIN_PASSWORD)) {
+      return res.status(503).json({
+        success: false,
+        message: 'Administrator credentials are not set up. Use Forgot your password to create the database credential. If your admin email has changed, set ADMIN_EMAIL in Backend/.env and restart the backend.',
+      });
+    }
+
     const credentialsMatch = storedCredential
       ? email === storedCredential.email && await verifyPassword(password, storedCredential.passwordHash)
       : email === ADMIN_EMAIL && password === ADMIN_PASSWORD;

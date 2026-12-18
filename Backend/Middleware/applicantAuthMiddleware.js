@@ -11,6 +11,8 @@ const requireApplicant = async (req, res, next) => {
     const admission = await Admission.findOne({
       sessionTokenHash: hashToken(token),
       sessionExpiresAt: { $gt: new Date() },
+      isActive: { $ne: false },
+      applicantPortalDisabled: { $ne: true },
     }).select('_id');
 
     if (!admission) {

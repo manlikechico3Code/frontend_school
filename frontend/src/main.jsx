@@ -20,6 +20,7 @@ import StaffSetup from './components/StaffSetup.jsx'
 import StaffDashboard from './staff/StaffDashboard.jsx'
 import StaffManagement from './admin/StaffManagement.jsx'
 import AdminFees from './admin/AdminFees.jsx'
+import AdminLogin from './admin/AdminLogin.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -33,7 +34,7 @@ createRoot(document.getElementById('root')).render(
         <Route path='/staff/setup' element={<StaffSetup />} />
         <Route path='/staff/dashboard' element={<StaffDashboard />} />
         <Route path='/applicant/dashboard' element={<ApplicantDashboard />} />
-        <Route path='/admin/login' element={<SignIn />} />
+        <Route path='/admin/login' element={<AdminLogin />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path='/admin' element={<AdminLayout />}>

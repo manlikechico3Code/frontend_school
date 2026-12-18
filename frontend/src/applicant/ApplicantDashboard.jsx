@@ -37,6 +37,10 @@ function ApplicantDashboard() {
   const [isSchemeWorkApproved, setIsSchemeWorkApproved] = useState(null)
   const [isSchemeWorkLoading, setIsSchemeWorkLoading] = useState(false)
   const [schemeWorkError, setSchemeWorkError] = useState('')
+  const [studentResults, setStudentResults] = useState([])
+  const [areResultsApproved, setAreResultsApproved] = useState(null)
+  const [isResultsLoading, setIsResultsLoading] = useState(false)
+  const [resultsError, setResultsError] = useState('')
   const [admission, setAdmission] = useState(null)
   const [exam, setExam] = useState(null)
   const [schoolExamTimetable, setSchoolExamTimetable] = useState(null)
@@ -234,6 +238,52 @@ function ApplicantDashboard() {
     }
   }, [activeSection, applicantId, navigate])
 
+  useEffect(() => {
+    if (activeSection !== 'results' || !applicantId) {
+      return undefined
+    }
+
+    let active = true
+    let requestInProgress = false
+    const loadResults = async () => {
+      if (requestInProgress) return
+      requestInProgress = true
+      setIsResultsLoading(true)
+      try {
+        const response = await fetch('/api/applicants/results', { cache: 'no-store' })
+        const result = await response.json()
+        if (response.status === 401) {
+          navigate('/applicant/login', { replace: true })
+          return
+        }
+        if (!response.ok) {
+          throw new Error(result.message || 'Unable to load your results.')
+        }
+        if (active) {
+          setStudentResults(result.results || [])
+          setAreResultsApproved(result.approved === true)
+          setResultsError('')
+        }
+      } catch (loadError) {
+        if (active) {
+          setResultsError(loadError.message || 'Unable to load your results.')
+        }
+      } finally {
+        requestInProgress = false
+        if (active) setIsResultsLoading(false)
+      }
+    }
+
+    loadResults()
+    const refreshInterval = window.setInterval(loadResults, 15000)
+    window.addEventListener('focus', loadResults)
+    return () => {
+      active = false
+      window.clearInterval(refreshInterval)
+      window.removeEventListener('focus', loadResults)
+    }
+  }, [activeSection, applicantId, navigate])
+
   const handleLogout = async () => {
     try {
       const response = await fetch('/api/applicants/logout', { method: 'POST' })
@@ -337,6 +387,7 @@ function ApplicantDashboard() {
     { id: 'exam-slip', label: 'Exam Slip', icon: 'ES' },
     { id: 'notifications', label: 'Notifications', icon: 'N' },
     { id: 'fees', label: 'Fees', icon: 'F' },
+    { id: 'results', label: 'Results', icon: 'R' },
     { id: 'scheme-of-work', label: 'Scheme of Work', icon: 'SW' },
     { id: 'school-exam', label: 'School Exam', icon: 'SE' },
     { id: 'entrance-exam', label: 'Entrance Exam', icon: 'EE' },
@@ -723,6 +774,81 @@ function ApplicantDashboard() {
                           )}
                         </article>
                       ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {activeSection === 'results' && (
+                <section>
+                  <h1 className='text-3xl font-black text-blue-950'>My Results</h1>
+                  <p className='mt-2 text-slate-600'>
+                    Published subject marks and your position among students with published marks. Positions update as teachers publish more results.
+                  </p>
+                  {resultsError && (
+                    <p role='alert' className='mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700'>
+                      {resultsError}
+                    </p>
+                  )}
+                  {isResultsLoading && (
+                    <p role='status' className='mt-5 text-slate-600'>Loading your results...</p>
+                  )}
+                  {!isResultsLoading && !resultsError && areResultsApproved === false && (
+                    <p className='mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900'>
+                      Results are available after your application is approved.
+                    </p>
+                  )}
+                  {!isResultsLoading && !resultsError && areResultsApproved && studentResults.length === 0 && (
+                    <p className='mt-5 rounded-xl border border-blue-100 bg-slate-50 p-5 text-slate-600'>
+                      No results have been published for you yet.
+                    </p>
+                  )}
+                  {!isResultsLoading && !resultsError && studentResults.length > 0 && (
+                    <div className='mt-5 overflow-x-auto rounded-2xl border border-blue-200 bg-white shadow-sm'>
+                      <table className='w-full min-w-[980px] border-collapse text-left'>
+                        <thead className='bg-blue-50'>
+                          <tr className='text-sm text-slate-700'>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Subject</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Term / Session</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Assignment / 100</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Test / 100</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Exam / 100</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Project / 100</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Final average / 100</th>
+                            <th scope='col' className='px-4 py-3 font-semibold'>Subject position</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {studentResults.map((result, index) => (
+                            <tr
+                              key={`${result.subject}-${result.schoolClass}-${result.term}-${result.academicYear}-${index}`}
+                              className='border-t border-slate-100'
+                            >
+                              <th scope='row' className='px-4 py-4 font-bold text-blue-950'>
+                                {result.subject}
+                                <p className='mt-1 text-xs font-medium text-slate-500'>{result.schoolClass}</p>
+                              </th>
+                              <td className='px-4 py-4 text-sm text-slate-700'>
+                                {result.term}
+                                <p className='mt-1 text-xs text-slate-500'>{result.academicYear}</p>
+                              </td>
+                              <td className='px-4 py-4 text-slate-700'>{result.marks.assignment}</td>
+                              <td className='px-4 py-4 text-slate-700'>{result.marks.test}</td>
+                              <td className='px-4 py-4 text-slate-700'>{result.marks.exam}</td>
+                              <td className='px-4 py-4 text-slate-700'>{result.marks.project}</td>
+                              <td className='px-4 py-4 font-bold text-blue-950'>{Number(result.finalScore).toFixed(2)}</td>
+                              <td className='px-4 py-4'>
+                                <span className='rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800'>
+                                  {result.classPosition} of {result.classSize} published
+                                </span>
+                                {result.teacherName && (
+                                  <p className='mt-2 text-xs text-slate-500'>Teacher: {result.teacherName}</p>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
                 </section>

@@ -11,6 +11,7 @@ const {
 } = require('../Controllers/adminController');
 const {
   createStaffAccount,
+  getStaffAccountCount,
   getStaffAccounts,
   getStaffPhoto,
   resendStaffInvitation,
@@ -32,6 +33,11 @@ const {
 } = require('../Controllers/feePaymentController');
 const requireAdmin = require('../Middleware/adminAuthMiddleware');
 const uploadStaffPhoto = require('../Middleware/staffPhotoUpload');
+const {
+  getManagedStudents,
+  setManagedStudentActive,
+  updateManagedStudent,
+} = require('../Controllers/adminStudentController');
 
 const router = express.Router();
 
@@ -47,11 +53,15 @@ router.get('/school-exam-timetable', requireAdmin, getSchoolExamTimetable);
 router.put('/school-exam-timetable', requireAdmin, saveSchoolExamTimetable);
 router.get('/school-exam-timetable/:level', requireAdmin, getSchoolExamTimetable);
 router.put('/school-exam-timetable/:level', requireAdmin, saveSchoolExamTimetable);
+router.get('/staff/count', requireAdmin, getStaffAccountCount);
 router.get('/staff', requireAdmin, getStaffAccounts);
 router.post('/staff', requireAdmin, uploadStaffPhoto, createStaffAccount);
 router.get('/staff/:id/photo', requireAdmin, getStaffPhoto);
 router.post('/staff/:id/resend-invitation', requireAdmin, resendStaffInvitation);
 router.patch('/staff/:id/status', requireAdmin, updateStaffStatus);
+router.get('/students', requireAdmin, getManagedStudents);
+router.patch('/students/:id', requireAdmin, updateManagedStudent);
+router.patch('/students/:id/active', requireAdmin, setManagedStudentActive);
 router.get('/fees', requireAdmin, getAdminFees);
 router.get('/fees/receipts', requireAdmin, getAdminFeeReceipts);
 router.get('/fees/receipts/:id/file', requireAdmin, getAdminFeeReceiptFile);

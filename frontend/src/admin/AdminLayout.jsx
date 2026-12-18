@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import cssLogo from '../assets/csslogo.jpeg'
 import './Admin.css'
@@ -6,6 +6,48 @@ import './Admin.css'
 function AdminLayout() {
   const navigate = useNavigate()
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [staffAccountCount, setStaffAccountCount] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    let requestInProgress = false
+
+    const loadStaffAccountCount = async () => {
+      if (requestInProgress) return
+      requestInProgress = true
+
+      try {
+        const response = await fetch('/api/admin/staff/count', { cache: 'no-store' })
+        if (response.status === 401) {
+          navigate('/admin/login', { replace: true })
+          return
+        }
+        const contentType = response.headers.get('content-type') || ''
+        if (!contentType.includes('application/json')) {
+          throw new Error('Staff account count is unavailable.')
+        }
+        const result = await response.json()
+        if (!response.ok || !Number.isInteger(result.count) || result.count < 0) {
+          throw new Error(result.message || 'Staff account count is unavailable.')
+        }
+        if (active) setStaffAccountCount(result.count)
+      } catch {
+        if (active) setStaffAccountCount(null)
+      } finally {
+        requestInProgress = false
+      }
+    }
+
+    loadStaffAccountCount()
+    const interval = window.setInterval(loadStaffAccountCount, 30000)
+    window.addEventListener('focus', loadStaffAccountCount)
+
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('focus', loadStaffAccountCount)
+    }
+  }, [navigate])
 
   const handleLogout = async () => {
     try {
@@ -59,9 +101,16 @@ function AdminLayout() {
             <span className='admin-nav-icon' aria-hidden='true'>F</span>
             <span className='admin-nav-label'>Fees &amp; Payments</span>
           </NavLink>
-          <NavLink to='/admin/staff' aria-label='Staff Accounts' title='Staff Accounts'>
+          <NavLink
+            to='/admin/staff'
+            aria-label={`Staff Accounts, ${staffAccountCount === null ? 'count unavailable' : `${staffAccountCount} accounts`}`}
+            title={staffAccountCount === null ? 'Staff Accounts (count unavailable)' : `Staff Accounts (${staffAccountCount} total, including pending and disabled)`}
+          >
             <span className='admin-nav-icon' aria-hidden='true'>SA</span>
             <span className='admin-nav-label'>Staff Accounts</span>
+            <span className={`staff-account-count${staffAccountCount === null ? ' unavailable' : ''}`}>
+              {staffAccountCount === null ? '!' : staffAccountCount}
+            </span>
           </NavLink>
           <NavLink to='/admin/course' aria-label='Course' title='Course'>
             <span className='admin-nav-icon' aria-hidden='true'>C</span>
